@@ -108,6 +108,143 @@ export default function AboutPage() {
         </div>
       </section>
 
+      {/* Vertical Integration Architecture & Execution Roadmap */}
+      <section className="py-16 sm:py-24 lg:py-32 bg-[#07090D] border-t border-white/10">
+        <div className="site-container space-y-16 sm:space-y-20">
+          {/* Vertical Integration Stack */}
+          <div>
+            <div className="max-w-3xl mb-10 sm:mb-12 space-y-3">
+              <p className="text-[#00ff41] font-mono uppercase tracking-[0.22em] text-xs font-semibold">
+                Full-Stack Defense Architecture
+              </p>
+              <h2 className="text-2xl sm:text-4xl font-bold text-white tracking-tight">
+                Three vertically integrated layers—zero foreign dependencies.
+              </h2>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-6 sm:gap-8">
+              {[
+                {
+                  layer: 'LAYER 01 // SOFTWARE CORE',
+                  title: 'A.V.I.A.R.S. Neural Autonomy Engine',
+                  metric: '< 5 ms Edge TPU | 120 FPS Fusion',
+                  description:
+                    'Proprietary sovereign vision, SAR/LWIR sensor fusion, GPS-denied stereo VIO, and autonomous kinetic terminal guidance executing completely air-gapped onboard.',
+                  href: '/aviars',
+                },
+                {
+                  layer: 'LAYER 02 // AIRFRAME',
+                  title: 'SA-1 "Vanguard" Stealth Micro-UAV',
+                  metric: '160 × 180 × 42 mm | 2-Manifold B-Rep',
+                  description:
+                    'Low-observable serrated ducted quad-rotor carbon monocoque engineered for whisper-quiet urban flight and zero-drag internal kinetic payload deployment.',
+                  href: '/vanguard',
+                },
+                {
+                  layer: 'LAYER 03 // INFRASTRUCTURE',
+                  title: 'Coastal Autonomous Drone Hives',
+                  metric: '7 Island Nodes | 360° Strait Dome',
+                  description:
+                    'Weather-sealed coastal launch hives and SAF airbase squadrons around Singapore delivering instantaneous pincer scrambles across land, air, and strait.',
+                  href: '/singapore',
+                },
+              ].map((stack) => (
+                <Link
+                  key={stack.layer}
+                  href={stack.href}
+                  className="group bg-[#11141C] border border-white/10 hover:border-[#00ff41]/50 rounded-2xl p-6 sm:p-8 flex flex-col justify-between transition-all duration-300 shadow-2xl"
+                >
+                  <div>
+                    <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#00ff41] font-bold block mb-3">
+                      {stack.layer}
+                    </span>
+                    <h3 className="text-lg sm:text-xl font-bold text-white mb-2 group-hover:text-[#00ff41] transition-colors">
+                      {stack.title}
+                    </h3>
+                    <p className="text-xs font-mono text-sky-400 mb-3">{stack.metric}</p>
+                    <p className="text-xs sm:text-sm text-white/65 leading-relaxed">
+                      {stack.description}
+                    </p>
+                  </div>
+                  <span className="mt-5 pt-4 border-t border-white/10 text-[10px] font-mono uppercase tracking-wider text-white/55 group-hover:text-[#00ff41] transition-colors">
+                    Inspect Layer Telemetry →
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Investor Execution Roadmap */}
+          <div>
+            <div className="max-w-3xl mb-10 sm:mb-12 space-y-3">
+              <p className="text-[#00ff41] font-mono uppercase tracking-[0.22em] text-xs font-semibold">
+                Execution Roadmap
+              </p>
+              <h2 className="text-2xl sm:text-4xl font-bold text-white tracking-tight">
+                From sovereign R&amp;D foundation to island-wide autonomous readiness.
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+              {[
+                {
+                  phase: 'PHASE 01 // Q1 2026',
+                  status: 'COMPLETED',
+                  title: 'Sovereign Foundation & A.V.I.A.R.S. Core',
+                  detail:
+                    'Incorporated in Singapore with 100% air-gapped neural TPU vision pipelines, multi-spectral fusion stack, and quantum-safe AES-256 FHSS encryption.',
+                },
+                {
+                  phase: 'PHASE 02 // Q2–Q3 2026',
+                  status: 'VERIFIED',
+                  title: 'SA-1 Watertight CAD & Airframe Digital Twin',
+                  detail:
+                    'Completed 2-manifold ISO-10303-21 STEP & glTF engineering verification across 7 structural assemblies including serrated acoustic ducts and flush ventral bay.',
+                },
+                {
+                  phase: 'PHASE 03 // Q4 2026',
+                  status: 'ACTIVE FLIGHT TEST',
+                  title: 'GPS-Denied VIO & Multi-Drone Swarm Trials',
+                  detail:
+                    'Live field validation of 3-ship V-formation cooperative tracking, 64-target simultaneous classification, and simulated littoral interdiction vectors.',
+                },
+                {
+                  phase: 'PHASE 04 // 2027+',
+                  status: 'DEPLOYMENT HORIZON',
+                  title: 'Sovereign Coastal Hive Perimeter Integration',
+                  detail:
+                    'Scalable production of automated coastal hive nodes shielding maritime choke points, critical petrochemical complexes, and contested urban airspace.',
+                },
+              ].map((m) => (
+                <div
+                  key={m.phase}
+                  className="bg-[#11141C] border border-white/10 rounded-xl p-5 sm:p-6 flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <span className="text-[10px] font-mono text-white/50">{m.phase}</span>
+                      <span
+                        className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded ${
+                          m.status === 'COMPLETED' || m.status === 'VERIFIED'
+                            ? 'bg-[#00ff41]/15 text-[#00ff41] border border-[#00ff41]/30'
+                            : m.status === 'ACTIVE FLIGHT TEST'
+                            ? 'bg-sky-400/15 text-sky-300 border border-sky-400/30'
+                            : 'bg-white/5 text-white/60 border border-white/15'
+                        }`}
+                      >
+                        {m.status}
+                      </span>
+                    </div>
+                    <h3 className="text-base sm:text-lg font-bold text-white mb-2">{m.title}</h3>
+                    <p className="text-xs sm:text-sm text-white/65 leading-relaxed">{m.detail}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Stats Section */}
       <section className="py-16 sm:py-24 lg:py-32 bg-[#141414] border-y border-white/10">
         <div className="site-container">

@@ -549,6 +549,7 @@ export default function AviarsBattlefieldViewer() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [missionMode, setMissionMode] = useState<MissionMode>('recon');
   const [sensorVision, setSensorVision] = useState<SensorVisionMode>('optical');
+  const [swarmEnabled, setSwarmEnabled] = useState<boolean>(true);
   const [viewportSize, setViewportSize] = useState({ width: 1280, height: 800 });
   const [projectedTargets, setProjectedTargets] = useState<ProjectedTarget[]>([]);
   const [secondaryTracks, setSecondaryTracks] = useState<
@@ -566,6 +567,7 @@ export default function AviarsBattlefieldViewer() {
   const smoothedProgressRef = useRef(0);
   const missionModeRef = useRef<MissionMode>('recon');
   const sensorVisionRef = useRef<SensorVisionMode>('optical');
+  const swarmEnabledRef = useRef<boolean>(true);
   const strikeStartElapsedRef = useRef<number>(-999);
   const lastAutoStrikeKeyRef = useRef<string>('');
 
@@ -589,6 +591,10 @@ export default function AviarsBattlefieldViewer() {
   useEffect(() => {
     sensorVisionRef.current = sensorVision;
   }, [sensorVision]);
+
+  useEffect(() => {
+    swarmEnabledRef.current = swarmEnabled;
+  }, [swarmEnabled]);
 
   // Bind scroll progress (0.0 -> 1.0)
   useEffect(() => {
@@ -1102,9 +1108,7 @@ export default function AviarsBattlefieldViewer() {
     const ballisticArc = new THREE.Line(ballisticGeom, ballisticMat);
     scene.add(ballisticArc);
 
-    // 3D Forward SA-1 Interceptor Drone that smoothly banks & flies from Target to Target in POV
-    const forwardSa1Drone = new THREE.Group();
-    forwardSa1Drone.visible = false;
+    // 3D Forward SA-1 Interceptor Flight Lead + 2 Flanking Swarm Wingmen
     const fwdBodyMat = new THREE.MeshPhysicalMaterial({
       color: 0x0f172a,
       metalness: 0.75,
@@ -1115,45 +1119,72 @@ export default function AviarsBattlefieldViewer() {
       transparent: true,
       opacity: 0.85,
     });
-    const fwdCore = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.3, 8.8), fwdBodyMat);
-    fwdCore.add(new THREE.LineSegments(new THREE.EdgesGeometry(fwdCore.geometry), fwdEdgeMat));
-    forwardSa1Drone.add(fwdCore);
 
-    const fwdNose = new THREE.Mesh(
-      new THREE.SphereGeometry(1.15, 14, 14),
-      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
-    );
-    fwdNose.position.set(0, -0.1, -4.5);
-    forwardSa1Drone.add(fwdNose);
+    const createCompactSa1WingMesh = (scaleFactor = 1.0) => {
+      const g = new THREE.Group();
+      const core = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.3, 8.8), fwdBodyMat);
+      core.add(new THREE.LineSegments(new THREE.EdgesGeometry(core.geometry), fwdEdgeMat));
+      g.add(core);
 
-    const fwdRotorCoords: [number, number][] = [
-      [-5.2, -4.2],
-      [5.2, -4.2],
-      [-5.2, 4.2],
-      [5.2, 4.2],
-    ];
-    fwdRotorCoords.forEach(([rx, rz]) => {
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.35, 0.65), fwdBodyMat);
-      arm.position.set(rx * 0.55, 0, rz * 0.55);
-      arm.rotation.y = Math.atan2(rx, rz);
-      forwardSa1Drone.add(arm);
-
-      const shroud = new THREE.Mesh(
-        new THREE.RingGeometry(1.6, 2.1, 20),
-        new THREE.MeshBasicMaterial({
-          color: 0x00ff41,
-          side: THREE.DoubleSide,
-          transparent: true,
-          opacity: 0.85,
-        })
+      const nose = new THREE.Mesh(
+        new THREE.SphereGeometry(1.15, 14, 14),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
       );
-      shroud.rotateX(-Math.PI / 2);
-      shroud.position.set(rx, 0.25, rz);
-      forwardSa1Drone.add(shroud);
-    });
-    scene.add(forwardSa1Drone);
+      nose.position.set(0, -0.1, -4.5);
+      g.add(nose);
 
-    // 3D Precision Micro-Munition + Impact Shockwave Ring for Attack Mode Kinetic Intercept
+      const coords: [number, number][] = [
+        [-5.2, -4.2],
+        [5.2, -4.2],
+        [-5.2, 4.2],
+        [5.2, 4.2],
+      ];
+      coords.forEach(([rx, rz]) => {
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.35, 0.65), fwdBodyMat);
+        arm.position.set(rx * 0.55, 0, rz * 0.55);
+        arm.rotation.y = Math.atan2(rx, rz);
+        g.add(arm);
+
+        const shroud = new THREE.Mesh(
+          new THREE.RingGeometry(1.6, 2.1, 20),
+          new THREE.MeshBasicMaterial({
+            color: 0x00ff41,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.85,
+          })
+        );
+        shroud.rotateX(-Math.PI / 2);
+        shroud.position.set(rx, 0.25, rz);
+        g.add(shroud);
+      });
+      g.scale.setScalar(scaleFactor);
+      g.visible = false;
+      scene.add(g);
+      return g;
+    };
+
+    const forwardSa1Drone = createCompactSa1WingMesh(1.0);
+    const wingmanLeftDrone = createCompactSa1WingMesh(0.84);
+    const wingmanRightDrone = createCompactSa1WingMesh(0.84);
+
+    // Secondary Synchronized Laser Designator Beams for Swarm Wingmen
+    const wingLaserMat = new THREE.LineBasicMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.62,
+    });
+    const wingLaserLeftGeom = new THREE.BufferGeometry();
+    const wingLaserLeft = new THREE.Line(wingLaserLeftGeom, wingLaserMat);
+    wingLaserLeft.visible = false;
+    scene.add(wingLaserLeft);
+
+    const wingLaserRightGeom = new THREE.BufferGeometry();
+    const wingLaserRight = new THREE.Line(wingLaserRightGeom, wingLaserMat);
+    wingLaserRight.visible = false;
+    scene.add(wingLaserRight);
+
+    // 3D Precision Micro-Munition + Volumetric Multi-Layered Explosion & Shrapnel Burst
     const munitionGroup = new THREE.Group();
     munitionGroup.visible = false;
     const munitionBodyMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
@@ -1169,7 +1200,7 @@ export default function AviarsBattlefieldViewer() {
     munitionGroup.add(new THREE.Mesh(dartHalo, munitionGlowMat));
     scene.add(munitionGroup);
 
-    const impactRingGeom = new THREE.RingGeometry(1.2, 2.6, 36);
+    const impactRingGeom = new THREE.RingGeometry(1.2, 2.8, 36);
     impactRingGeom.rotateX(-Math.PI / 2);
     const impactRingMat = new THREE.MeshBasicMaterial({
       color: 0xef4444,
@@ -1181,7 +1212,19 @@ export default function AviarsBattlefieldViewer() {
     impactRingMesh.visible = false;
     scene.add(impactRingMesh);
 
-    const impactFlashGeom = new THREE.SphereGeometry(4.2, 18, 18);
+    // Secondary Tilted Mach Shockwave Ring for 3D Volumetric Depth
+    const secondaryShockRingGeom = new THREE.RingGeometry(1.6, 3.0, 36);
+    const secondaryShockRingMat = new THREE.MeshBasicMaterial({
+      color: 0xfbbf24,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.0,
+    });
+    const secondaryShockRingMesh = new THREE.Mesh(secondaryShockRingGeom, secondaryShockRingMat);
+    secondaryShockRingMesh.visible = false;
+    scene.add(secondaryShockRingMesh);
+
+    const impactFlashGeom = new THREE.SphereGeometry(4.6, 18, 18);
     const impactFlashMat = new THREE.MeshBasicMaterial({
       color: 0xfbbf24,
       transparent: true,
@@ -1190,6 +1233,38 @@ export default function AviarsBattlefieldViewer() {
     const impactFlashMesh = new THREE.Mesh(impactFlashGeom, impactFlashMat);
     impactFlashMesh.visible = false;
     scene.add(impactFlashMesh);
+
+    // 36 Ballistic Shrapnel & Ember Debris Particles
+    const shrapnelGroup = new THREE.Group();
+    shrapnelGroup.visible = false;
+    const shrapnelMat = new THREE.MeshBasicMaterial({
+      color: 0xfbbf24,
+      transparent: true,
+      opacity: 0.95,
+    });
+    const shrapnelHotMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.95,
+    });
+    const shrapnelNodes: { mesh: THREE.Mesh; vx: number; vy: number; vz: number }[] = [];
+    for (let i = 0; i < 36; i++) {
+      const ang = (i / 36) * Math.PI * 2 + (i % 3) * 0.25;
+      const elev = 0.22 + ((i * 7) % 10) * 0.09;
+      const speed = 28 + ((i * 13) % 34);
+      const piece = new THREE.Mesh(
+        new THREE.BoxGeometry(i % 2 === 0 ? 1.1 : 0.8, 0.8, 2.2),
+        i % 3 === 0 ? shrapnelHotMat : shrapnelMat
+      );
+      shrapnelGroup.add(piece);
+      shrapnelNodes.push({
+        mesh: piece,
+        vx: Math.cos(ang) * Math.cos(elev) * speed,
+        vy: Math.sin(elev) * speed + 16,
+        vz: Math.sin(ang) * Math.cos(elev) * speed,
+      });
+    }
+    scene.add(shrapnelGroup);
 
     // =========================================================================
     // 4. ANIMATION & CONTINUOUS SCROLL FLIGHT LOOP (LAND -> AIR -> NAVAL)
@@ -1202,6 +1277,8 @@ export default function AviarsBattlefieldViewer() {
     const smoothedLookPt = new THREE.Vector3(0, 0, -110);
     const smoothedAimPt = target3DObjects[0].position.clone().add(new THREE.Vector3(0, 6, 0));
     const smoothedForwardDronePos = new THREE.Vector3(0, -6, -90);
+    const smoothedWingLeftPos = new THREE.Vector3(-22, -4, -102);
+    const smoothedWingRightPos = new THREE.Vector3(22, -4, -102);
     let smoothedCamRoll = 0;
     let smoothedDroneBank = 0;
 
@@ -1347,6 +1424,10 @@ export default function AviarsBattlefieldViewer() {
 
         droneRoot.visible = true;
         forwardSa1Drone.visible = false;
+        wingmanLeftDrone.visible = false;
+        wingmanRightDrone.visible = false;
+        wingLaserLeft.visible = false;
+        wingLaserRight.visible = false;
         const hoverY = Math.sin(elapsed * 2.2) * 2.0;
         droneRoot.position.set(0, hoverY, 0);
 
@@ -1380,19 +1461,24 @@ export default function AviarsBattlefieldViewer() {
         const firstAim = target3DObjects[0].position.clone().add(new THREE.Vector3(0, 6, 0));
         smoothedAimPt.lerp(firstAim, 0.15);
         smoothedForwardDronePos.set(0, hoverY - 4, -55);
+        smoothedWingLeftPos.set(-22, hoverY - 2, -68);
+        smoothedWingRightPos.set(22, hoverY - 2, -68);
 
         laserLine.visible = false;
         ballisticArc.visible = false;
         munitionGroup.visible = false;
         impactRingMesh.visible = false;
+        secondaryShockRingMesh.visible = false;
         impactFlashMesh.visible = false;
+        shrapnelGroup.visible = false;
       } else {
         // =====================================================================
         // CONTINUOUS POV FLIGHT: LAND (16-44%) -> AIR (44-72%) -> NAVAL (72-100%)
-        // SMOOTH GIMBAL SLEW, BANKING ROLL & FORWARD DRONE TRAJECTORY
+        // SMOOTH GIMBAL SLEW, BANKING ROLL & SWARM WINGMAN FORMATION
         // =====================================================================
         droneRoot.visible = false;
         forwardSa1Drone.visible = true;
+        const isSwarm = swarmEnabledRef.current;
 
         const flightT = clamp01((p - 0.16) / 0.84);
         // Continuous downrange travel from Z = -40 to Z = -1410
@@ -1406,8 +1492,6 @@ export default function AviarsBattlefieldViewer() {
         const camY = baseAltY + Math.cos(elapsed * 1.5) * 1.2;
         const camX = Math.sin(flightT * Math.PI * 3.0) * 14;
 
-        camera.position.set(camX, camY, camZ);
-
         // Smoothly slew camera gimbal lookAt & weapon aim point from current target to next target
         const activeTargetObj = target3DObjects[activeTargetIdx];
         const desiredLookPt = new THREE.Vector3(
@@ -1420,6 +1504,21 @@ export default function AviarsBattlefieldViewer() {
         const prevLookX = smoothedLookPt.x;
         smoothedLookPt.lerp(desiredLookPt, 0.075);
         smoothedAimPt.lerp(desiredAimPt, 0.085);
+
+        // Compute Camera Concussion Impulse during first 0.35s of detonation
+        let shakeX = 0;
+        let shakeY = 0;
+        if (isAttack) {
+          const dtCheck = elapsed - strikeStartElapsedRef.current;
+          const impactOffset = dtCheck - 1.15;
+          if (impactOffset > 0 && impactOffset <= 0.35) {
+            const decay = 1.0 - impactOffset / 0.35;
+            shakeX = Math.sin(elapsed * 65.0) * decay * 2.6;
+            shakeY = Math.cos(elapsed * 58.0) * decay * 2.1;
+          }
+        }
+
+        camera.position.set(camX + shakeX, camY + shakeY, camZ);
 
         // Aerodynamic camera roll when gimbal pans across targets
         const panRateX = smoothedLookPt.x - prevLookX;
@@ -1449,6 +1548,43 @@ export default function AviarsBattlefieldViewer() {
         smoothedDroneBank += (desiredBank - smoothedDroneBank) * 0.14;
         forwardSa1Drone.rotateZ(smoothedDroneBank);
 
+        // Update 2 Flanking SA-1 Wingmen in Swept V-Formation
+        if (isSwarm) {
+          const desiredWingL = new THREE.Vector3(
+            smoothedForwardDronePos.x - 24 + Math.sin(elapsed * 1.9) * 1.8,
+            smoothedForwardDronePos.y + 3.2 + Math.cos(elapsed * 2.1) * 1.1,
+            smoothedForwardDronePos.z + 11
+          );
+          const desiredWingR = new THREE.Vector3(
+            smoothedForwardDronePos.x + 24 + Math.cos(elapsed * 1.8) * 1.8,
+            smoothedForwardDronePos.y + 2.8 + Math.sin(elapsed * 2.0) * 1.1,
+            smoothedForwardDronePos.z + 12
+          );
+          smoothedWingLeftPos.lerp(desiredWingL, 0.1);
+          smoothedWingRightPos.lerp(desiredWingR, 0.1);
+
+          wingmanLeftDrone.visible = true;
+          wingmanLeftDrone.position.copy(smoothedWingLeftPos);
+          wingmanLeftDrone.lookAt(smoothedAimPt);
+          wingmanLeftDrone.rotateZ(smoothedDroneBank * 0.9);
+
+          wingmanRightDrone.visible = true;
+          wingmanRightDrone.position.copy(smoothedWingRightPos);
+          wingmanRightDrone.lookAt(smoothedAimPt);
+          wingmanRightDrone.rotateZ(smoothedDroneBank * 0.9);
+
+          wingLaserLeft.visible = true;
+          wingLaserRight.visible = true;
+          wingLaserMat.color.setHex(isAttack ? 0xfbbf24 : 0x38bdf8);
+          wingLaserLeftGeom.setFromPoints([smoothedWingLeftPos, smoothedAimPt]);
+          wingLaserRightGeom.setFromPoints([smoothedWingRightPos, smoothedAimPt]);
+        } else {
+          wingmanLeftDrone.visible = false;
+          wingmanRightDrone.visible = false;
+          wingLaserLeft.visible = false;
+          wingLaserRight.visible = false;
+        }
+
         // Draw Smoothly Sweeping Laser Designator & Ballistic Trajectory Arc from Forward Drone to smoothedAimPt
         laserLine.visible = true;
         laserMat.color.setHex(accentHex);
@@ -1469,7 +1605,7 @@ export default function AviarsBattlefieldViewer() {
         ballisticGeom.setFromPoints(curvePts);
 
         // ===================================================================
-        // ANIMATED KINETIC MICRO-MUNITION LAUNCH & SHOCKWAVE INTERCEPT
+        // ANIMATED KINETIC MICRO-MUNITION LAUNCH & VOLUMETRIC SHOCKWAVE INTERCEPT
         // ===================================================================
         if (isAttack) {
           const autoKey = `attack-${activeTargetIdx}`;
@@ -1482,7 +1618,7 @@ export default function AviarsBattlefieldViewer() {
 
           const dtStrike = elapsed - strikeStartElapsedRef.current;
           const flightDuration = 1.15;
-          const impactDuration = 1.15;
+          const impactDuration = 1.35;
 
           if (dtStrike >= 0 && dtStrike <= flightDuration) {
             // Munition inbound from Forward SA-1 Interceptor along parabolic ballistic curve to smoothedAimPt
@@ -1505,33 +1641,60 @@ export default function AviarsBattlefieldViewer() {
             munitionGroup.lookAt(nx, ny, nz);
 
             impactRingMesh.visible = false;
+            secondaryShockRingMesh.visible = false;
             impactFlashMesh.visible = false;
+            shrapnelGroup.visible = false;
           } else if (dtStrike > flightDuration && dtStrike <= flightDuration + impactDuration) {
-            // Kinetic Detonation Shockwave at smoothedAimPt
-            const k = clamp01((dtStrike - flightDuration) / impactDuration);
+            // Volumetric Kinetic Detonation Shockwave + Tilted Mach Ring + 36 Shrapnel Embers
+            const impactSec = dtStrike - flightDuration;
+            const k = clamp01(impactSec / impactDuration);
             munitionGroup.visible = false;
 
             impactRingMesh.visible = true;
             impactRingMesh.position.copy(smoothedAimPt);
-            const ringScale = 1.0 + k * 14.5;
+            const ringScale = 1.0 + k * 15.5;
             impactRingMesh.scale.set(ringScale, ringScale, ringScale);
-            impactRingMat.opacity = (1.0 - k) * 0.92;
+            impactRingMat.opacity = (1.0 - k) * 0.94;
+
+            secondaryShockRingMesh.visible = true;
+            secondaryShockRingMesh.position.copy(smoothedAimPt);
+            secondaryShockRingMesh.rotation.set(Math.PI * 0.31, elapsed * 2.2, 0.45);
+            const secScale = 0.8 + k * 12.2;
+            secondaryShockRingMesh.scale.set(secScale, secScale, secScale);
+            secondaryShockRingMat.opacity = (1.0 - k) * 0.78;
 
             impactFlashMesh.visible = true;
             impactFlashMesh.position.copy(smoothedAimPt);
-            const flashScale = 0.6 + Math.sin(k * Math.PI) * 3.2;
+            const flashScale = 0.7 + Math.sin(k * Math.PI) * 3.8;
             impactFlashMesh.scale.set(flashScale, flashScale, flashScale);
-            impactFlashMat.opacity = (1.0 - k) * 0.85;
+            impactFlashMat.opacity = (1.0 - k) * 0.9;
+
+            shrapnelGroup.visible = true;
+            shrapnelGroup.position.copy(smoothedAimPt);
+            shrapnelMat.opacity = Math.max(0, (1.0 - k) * 0.95);
+            shrapnelHotMat.opacity = Math.max(0, (1.0 - k) * 0.95);
+            shrapnelNodes.forEach((node) => {
+              const px = node.vx * impactSec;
+              const py = node.vy * impactSec - 0.5 * 28.0 * impactSec * impactSec;
+              const pz = node.vz * impactSec;
+              node.mesh.position.set(px, Math.max(-18, py), pz);
+              node.mesh.rotation.x += 0.18;
+              node.mesh.rotation.y += 0.22;
+            });
           } else {
             munitionGroup.visible = false;
             impactRingMesh.visible = false;
+            secondaryShockRingMesh.visible = false;
             impactFlashMesh.visible = false;
+            shrapnelGroup.visible = false;
           }
         } else {
           lastAutoStrikeKeyRef.current = '';
           munitionGroup.visible = false;
           impactRingMesh.visible = false;
+          secondaryShockRingMesh.visible = false;
           impactFlashMesh.visible = false;
+          shrapnelGroup.visible = false;
         }
       }
 
@@ -2001,6 +2164,19 @@ export default function AviarsBattlefieldViewer() {
                 SAR Radar
               </button>
             </div>
+
+            {/* Interactive Swarm Wingman Toggle (3× Swarm Wing vs 1× Solo) */}
+            <button
+              type="button"
+              onClick={() => setSwarmEnabled((prev) => !prev)}
+              className={`rounded-xl px-3 py-1.5 sm:py-2 text-[9px] sm:text-[10px] font-mono uppercase tracking-wider border transition-all whitespace-nowrap ${
+                swarmEnabled
+                  ? 'bg-sky-400/20 border-sky-400/60 text-sky-300 font-bold shadow-[0_0_12px_rgba(56,189,248,0.25)]'
+                  : 'bg-black/80 border-white/15 text-white/60 hover:text-white'
+              }`}
+            >
+              {swarmEnabled ? '3× Swarm Wing' : '1× Solo Unit'}
+            </button>
 
             {/* Dual Operational Mode Switcher: Recon Mode vs Attack Mode */}
             <div className="flex items-center gap-1 bg-black/80 backdrop-blur-xl border border-white/15 rounded-xl p-1">

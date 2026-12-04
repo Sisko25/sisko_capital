@@ -1268,7 +1268,7 @@ export default function SingaporeTacticalMap() {
     const strikeLaserLine = new THREE.Line(strikeLaserGeom, strikeLaserMat);
     scene.add(strikeLaserLine);
 
-    const shockwaveRingG = new THREE.RingGeometry(2.0, 4.2, 36);
+    const shockwaveRingG = new THREE.RingGeometry(2.0, 4.4, 36);
     shockwaveRingG.rotateX(-Math.PI / 2);
     const shockwaveMat = new THREE.MeshBasicMaterial({
       color: 0xef4444,
@@ -1279,7 +1279,18 @@ export default function SingaporeTacticalMap() {
     const shockwaveMesh = new THREE.Mesh(shockwaveRingG, shockwaveMat);
     scene.add(shockwaveMesh);
 
-    const explosionCoreG = new THREE.SphereGeometry(5.0, 18, 18);
+    const tiltedShockG = new THREE.RingGeometry(2.2, 4.0, 36);
+    const tiltedShockMat = new THREE.MeshBasicMaterial({
+      color: 0xfbbf24,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.0,
+    });
+    const tiltedShockwaveMesh = new THREE.Mesh(tiltedShockG, tiltedShockMat);
+    tiltedShockwaveMesh.visible = false;
+    scene.add(tiltedShockwaveMesh);
+
+    const explosionCoreG = new THREE.SphereGeometry(5.2, 18, 18);
     const explosionCoreMat = new THREE.MeshBasicMaterial({
       color: 0xfbbf24,
       transparent: true,
@@ -1287,6 +1298,38 @@ export default function SingaporeTacticalMap() {
     });
     const explosionCoreMesh = new THREE.Mesh(explosionCoreG, explosionCoreMat);
     scene.add(explosionCoreMesh);
+
+    // 32 Ballistic Shrapnel & Thermal Ember Particles for Volumetric Detonation
+    const sgShrapnelGroup = new THREE.Group();
+    sgShrapnelGroup.visible = false;
+    const sgShrapnelMat = new THREE.MeshBasicMaterial({
+      color: 0xfbbf24,
+      transparent: true,
+      opacity: 0.95,
+    });
+    const sgShrapnelHotMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.95,
+    });
+    const sgShrapnelNodes: { mesh: THREE.Mesh; vx: number; vy: number; vz: number }[] = [];
+    for (let i = 0; i < 32; i++) {
+      const ang = (i / 32) * Math.PI * 2 + (i % 3) * 0.22;
+      const elev = 0.25 + ((i * 5) % 9) * 0.08;
+      const spd = 22 + ((i * 11) % 28);
+      const pMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(1.0, 0.8, 2.1),
+        i % 3 === 0 ? sgShrapnelHotMat : sgShrapnelMat
+      );
+      sgShrapnelGroup.add(pMesh);
+      sgShrapnelNodes.push({
+        mesh: pMesh,
+        vx: Math.cos(ang) * Math.cos(elev) * spd,
+        vy: Math.sin(elev) * spd + 14,
+        vz: Math.sin(ang) * Math.cos(elev) * spd,
+      });
+    }
+    scene.add(sgShrapnelGroup);
 
     // =========================================================================
     // 5. ANIMATION LOOP — CONTINUOUS SMOOTH CAMERA, BANKING DRONE & TAKEDOWN
@@ -1429,8 +1472,12 @@ export default function SingaporeTacticalMap() {
       const portraitZoom = aspect < 1.0 ? Math.min(1.55, 0.95 / Math.max(aspect, 0.48)) : 1.0;
 
       // =======================================================================
-      // CAMERA POSITIONING: SMOOTH GLIDE + AERODYNAMIC ROLL (ZERO CUTS)
+      // CAMERA POSITIONING: SMOOTH GLIDE + AERODYNAMIC ROLL + IMPACT IMPULSE
       // =======================================================================
+      const cycleDuration = 4.5;
+      const cycleTime = (elapsed - missionCycleStart) % cycleDuration;
+      const isInterceptMode = postureRef.current === 'intercept';
+
       const prevCamX = camera.position.x;
       if ((!activeCustom && p < 0.16) || cameraModeRef.current === 'island') {
         const targetCamPos = new THREE.Vector3(
@@ -1457,20 +1504,33 @@ export default function SingaporeTacticalMap() {
         smoothedLookAt.lerp(desiredLook, 0.075);
       }
 
+      // Subtle camera concussion impulse at moment of target detonation
+      let sgShakeX = 0;
+      let sgShakeY = 0;
+      if (isInterceptMode && cycleTime >= 3.1) {
+        const impactSec = cycleTime - 3.1;
+        const impactFrac = impactSec / 1.4;
+        if (impactFrac < 0.35) {
+          const decay = 1.0 - impactFrac / 0.35;
+          sgShakeX = Math.sin(elapsed * 60.0) * decay * 1.9;
+          sgShakeY = Math.cos(elapsed * 54.0) * decay * 1.5;
+        }
+      }
+
       // Subtle aerodynamic camera roll when panning between coastal sectors
       const camVelX = camera.position.x - prevCamX;
       const targetRoll = THREE.MathUtils.clamp(-camVelX * 0.012, -0.14, 0.14);
       smoothedCamRoll += (targetRoll - smoothedCamRoll) * 0.1;
       camera.up.set(Math.sin(smoothedCamRoll), Math.cos(smoothedCamRoll), 0);
-      camera.lookAt(smoothedLookAt);
+      camera.lookAt(
+        smoothedLookAt.x + sgShakeX,
+        smoothedLookAt.y + sgShakeY,
+        smoothedLookAt.z
+      );
 
       // =======================================================================
       // SMOOTH DRONE SCRAMBLE, PROGRESSIVE TRAIL & KINETIC DART TAKEDOWN
       // =======================================================================
-      const cycleDuration = 4.5;
-      const cycleTime = (elapsed - missionCycleStart) % cycleDuration;
-      const isInterceptMode = postureRef.current === 'intercept';
-
       let hudPhase: 'scrambling' | 'locking' | 'impact' = 'scrambling';
       let hudProgress = 0;
 
@@ -1535,7 +1595,9 @@ export default function SingaporeTacticalMap() {
         }
         munitionDartGroup.visible = false;
         shockwaveMesh.visible = false;
+        tiltedShockwaveMesh.visible = false;
         explosionCoreMesh.visible = false;
+        sgShrapnelGroup.visible = false;
       } else if (cycleTime < 3.1 && isInterceptMode) {
         // Phase B1: AGM-M1 Kinetic Micro-Munition Dart streaks from SA-1 Drone into Target
         const dartT = clamp01((cycleTime - 2.4) / 0.7);
@@ -1552,10 +1614,13 @@ export default function SingaporeTacticalMap() {
         munitionDartGroup.lookAt(smoothedTargetPos);
 
         shockwaveMesh.visible = false;
+        tiltedShockwaveMesh.visible = false;
         explosionCoreMesh.visible = false;
+        sgShrapnelGroup.visible = false;
       } else {
-        // Phase B2: Kinetic Detonation Shockwave & Fireball at Target
-        const impactT = clamp01((cycleTime - (isInterceptMode ? 3.1 : 2.4)) / 1.4);
+        // Phase B2: Volumetric Kinetic Detonation Shockwave, Tilted Mach Ring & 32 Shrapnel Embers
+        const impactSec = cycleTime - (isInterceptMode ? 3.1 : 2.4);
+        const impactT = clamp01(impactSec / 1.4);
         hudPhase = isInterceptMode ? 'impact' : 'locking';
         hudProgress = impactT;
 
@@ -1567,18 +1632,40 @@ export default function SingaporeTacticalMap() {
         if (isInterceptMode) {
           shockwaveMesh.visible = true;
           shockwaveMesh.position.set(smoothedTargetPos.x, 1.2, smoothedTargetPos.z);
-          const sScale = 1.0 + impactT * 11.5;
+          const sScale = 1.0 + impactT * 12.5;
           shockwaveMesh.scale.set(sScale, sScale, sScale);
-          shockwaveMat.opacity = (1.0 - impactT) * 0.9;
+          shockwaveMat.opacity = (1.0 - impactT) * 0.92;
+
+          tiltedShockwaveMesh.visible = true;
+          tiltedShockwaveMesh.position.copy(smoothedTargetPos);
+          tiltedShockwaveMesh.rotation.set(Math.PI * 0.31, elapsed * 2.0, 0.4);
+          const tScale = 0.8 + impactT * 9.5;
+          tiltedShockwaveMesh.scale.set(tScale, tScale, tScale);
+          tiltedShockMat.opacity = (1.0 - impactT) * 0.78;
 
           explosionCoreMesh.visible = true;
           explosionCoreMesh.position.copy(smoothedTargetPos);
-          const cScale = 0.5 + Math.sin(impactT * Math.PI) * 2.6;
+          const cScale = 0.6 + Math.sin(impactT * Math.PI) * 3.1;
           explosionCoreMesh.scale.set(cScale, cScale, cScale);
-          explosionCoreMat.opacity = (1.0 - impactT) * 0.85;
+          explosionCoreMat.opacity = (1.0 - impactT) * 0.88;
+
+          sgShrapnelGroup.visible = true;
+          sgShrapnelGroup.position.copy(smoothedTargetPos);
+          sgShrapnelMat.opacity = Math.max(0, (1.0 - impactT) * 0.95);
+          sgShrapnelHotMat.opacity = Math.max(0, (1.0 - impactT) * 0.95);
+          sgShrapnelNodes.forEach((node) => {
+            const px = node.vx * impactSec;
+            const py = node.vy * impactSec - 0.5 * 24.0 * impactSec * impactSec;
+            const pz = node.vz * impactSec;
+            node.mesh.position.set(px, Math.max(-2.0, py), pz);
+            node.mesh.rotation.x += 0.16;
+            node.mesh.rotation.y += 0.2;
+          });
         } else {
           shockwaveMesh.visible = false;
+          tiltedShockwaveMesh.visible = false;
           explosionCoreMesh.visible = false;
+          sgShrapnelGroup.visible = false;
         }
       }
 

@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import SiskoAdvantageSimulator from '@/components/sisko-advantage-simulator'
 
 export default function WhySiskoPage() {
   const comparisonRows = [
@@ -102,6 +103,9 @@ export default function WhySiskoPage() {
           </div>
         </div>
       </section>
+
+      {/* Interactive EW Stress-Test & Asymmetric Swarm Force Multiplier */}
+      <SiskoAdvantageSimulator />
 
       {/* Comparative Matrix */}
       <section className="py-16 sm:py-24 lg:py-36 bg-[#141414] border-y border-white/10">

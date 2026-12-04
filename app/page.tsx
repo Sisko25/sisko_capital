@@ -1,66 +1,58 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import HomeCommandHero from '@/components/home-command-hero';
 
 export default function Home() {
+  const killChainStages = [
+    {
+      step: '01',
+      phase: 'SENSE',
+      title: '120 FPS Multi-Spectral Ingestion',
+      metric: '4K SAPPHIRE + 3× QUARTZ LIDAR',
+      detail:
+        'Synchronized optical, LWIR thermal (8–14 μm), solid-state LiDAR, and X-Band SAR sensors penetrate heavy monsoon rain, maritime haze, and camouflage at 120 frames per second.',
+      href: '/vanguard',
+    },
+    {
+      step: '02',
+      phase: 'FUSE',
+      title: 'GPS-Denied Stereo VIO Navigation',
+      metric: '0% EXTERNAL CLOUD DEPENDENCY',
+      detail:
+        'Dual 3.0 mm stereo visual inertial odometry and passive RF direction-finding lock centimeter-level spatial state even under severe 85 dBm EW jamming and GNSS spoofing.',
+      href: '/aviars',
+    },
+    {
+      step: '03',
+      phase: 'DECIDE',
+      title: 'Neuromorphic Edge TPU Classification',
+      metric: '< 5 MS INFERENCE // 64 TARGETS',
+      detail:
+        'A.V.I.A.R.S. runs 100% onboard an 18W air-gapped Edge TPU inside the dorsal monocoque, prioritizing up to 64 simultaneous land, air, and naval tracks in under 5 milliseconds.',
+      href: '/aviars',
+    },
+    {
+      step: '04',
+      phase: 'INTERDICT',
+      title: 'Zero-Drag Ventral Kinetic Takedown',
+      metric: '0% DRAG PENALTY // CEP 0.12M',
+      detail:
+        'From persistent passive ISR overwatch, the flush ventral bay deploys precision AGM-M1 micro-munitions with computed wave-crest and ballistic lead compensation.',
+      href: '/singapore',
+    },
+  ];
+
   return (
     <div>
-      {/* SECTION 1 — Hero Banner */}
-      <section
-        className="hero-banner relative bg-black flex flex-col justify-between items-center text-center min-h-[calc(100svh-4rem)] sm:min-h-[calc(100svh-5rem)] lg:min-h-[calc(100vh-6rem)]"
-        style={{
-          backgroundImage: "url('/images/hero-banner.jpg')",
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
+      {/* SECTION 1 — Live 3D SA-1 Swarm & Kinetic Intercept Command Hero */}
+      <Suspense
+        fallback={
+          <div className="w-full min-h-[calc(100svh-4rem)] sm:min-h-[calc(100svh-5rem)] lg:min-h-[calc(100vh-6rem)] bg-[#05070B] border-b border-white/10" />
+        }
       >
-        <div className="hero-banner-overlay absolute inset-0 bg-black/60" />
-
-        {/* Top balance spacer */}
-        <div className="h-8 sm:h-16" />
-
-        {/* Hero Central Content */}
-        <div className="hero-banner-content relative z-10 site-container py-8 sm:py-12 flex justify-center text-center">
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-6 max-w-4xl mx-auto text-center bg-black/45 sm:bg-transparent backdrop-blur-sm sm:backdrop-blur-none px-6 py-6 sm:p-0 rounded-2xl border border-white/10 sm:border-none">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-2xl bg-amber-500/10 border border-amber-400/30 flex items-center justify-center shrink-0 shadow-[0_0_35px_rgba(245,158,11,0.25)] backdrop-blur-md">
-              <Image
-                src="/images/diya.svg"
-                alt="Deepavali Diya"
-                width={72}
-                height={72}
-                className="w-12 h-12 sm:w-16 sm:h-16 md:w-[72px] md:h-[72px] shrink-0 drop-shadow-[0_0_12px_rgba(251,191,36,0.6)]"
-                priority
-              />
-            </div>
-            <div className="text-center sm:text-left">
-              <p className="text-xs sm:text-sm uppercase tracking-[0.25em] sm:tracking-[0.3em] text-amber-400 font-bold mb-1.5 sm:mb-2">
-                Festival of Lights
-              </p>
-              <h1 className="text-2xl sm:text-4xl md:text-6xl font-black text-white leading-tight drop-shadow-md">
-                Happy Deepavali
-              </h1>
-            </div>
-          </div>
-        </div>
-
-        {/* Scroll Chevron - Positioned safely at bottom */}
-        <div className="relative z-10 pb-8 sm:pb-12 flex flex-col items-center justify-center text-center mx-auto">
-          <p className="text-[11px] sm:text-xs text-white/80 uppercase tracking-[0.25em] font-semibold mb-2.5 sm:mb-3">
-            Scroll for More
-          </p>
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 30 30"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="mx-auto"
-            style={{ animation: 'bounce-chevron 2s infinite' }}
-          >
-            <path d="M7.35 9L15 16.417L22.65 9L25 11.2834L15 21L5 11.2834L7.35 9Z" fill="white" />
-          </svg>
-        </div>
-      </section>
+        <HomeCommandHero />
+      </Suspense>
 
       {/* SECTION 2 — Statement Block */}
       <section className="statement-block py-20 sm:py-28 lg:py-44 bg-black text-center">
@@ -102,6 +94,55 @@ export default function Home() {
             >
               Why AVIARS for Singapore
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 2B — Autonomous Kill-Chain Storytelling Architecture */}
+      <section className="py-16 sm:py-24 lg:py-32 bg-[#080A0F] border-t border-white/10">
+        <div className="site-container">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-10 sm:mb-14">
+            <div className="max-w-3xl space-y-3">
+              <p className="text-[#00ff41] uppercase tracking-[0.25em] text-xs font-semibold font-mono">
+                End-to-End Autonomous Kill Chain
+              </p>
+              <h2 className="text-2xl sm:text-4xl font-bold text-white tracking-tight">
+                01 Sense → 02 Fuse → 03 Decide → 04 Interdict
+              </h2>
+            </div>
+            <p className="text-xs font-mono uppercase tracking-wider text-white/55">
+              CLOSED-LOOP AUTONOMY EXECUTED ONBOARD IN &lt; 5 MS
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 sm:gap-6">
+            {killChainStages.map((stage) => (
+              <Link
+                key={stage.step}
+                href={stage.href}
+                className="group bg-[#11141C] border border-white/10 hover:border-[#00ff41]/55 rounded-2xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 shadow-2xl"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-5">
+                    <span className="font-mono text-xs font-bold px-2.5 py-1 rounded bg-[#00ff41]/15 text-[#00ff41] border border-[#00ff41]/35">
+                      {stage.step} // {stage.phase}
+                    </span>
+                    <span className="text-[10px] font-mono text-white/40 group-hover:text-[#00ff41] transition-colors">
+                      LIVE TELEMETRY →
+                    </span>
+                  </div>
+                  <h3 className="text-lg sm:text-xl font-bold text-white mb-2 group-hover:text-[#00ff41] transition-colors">
+                    {stage.title}
+                  </h3>
+                  <p className="text-[11px] font-mono text-sky-400 uppercase tracking-wider mb-3">
+                    {stage.metric}
+                  </p>
+                  <p className="text-xs sm:text-sm text-white/65 leading-relaxed">
+                    {stage.detail}
+                  </p>
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
