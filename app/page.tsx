@@ -57,15 +57,8 @@ export default function Home() {
         {/* Balanced gradient scrim so the RSAF F-35B, 2× SA-1 Vanguard drones & Marina Bay fireworks shine through */}
         <div className="hero-banner-overlay absolute inset-0 bg-gradient-to-b from-black/55 via-black/30 to-black/75" />
 
-        {/* Top subtle tactical badge */}
-        <div className="relative z-10 pt-6 sm:pt-10 px-4">
-          <div className="inline-flex items-center gap-2.5 rounded-full bg-black/55 backdrop-blur-md border border-amber-400/30 px-4 py-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#00ff41] animate-pulse shrink-0" />
-            <span className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.2em] text-amber-300 font-semibold">
-              RSAF F-35B × 2× SA-1 &ldquo;Vanguard&rdquo; // Singapore
-            </span>
-          </div>
-        </div>
+        {/* Top balance spacer */}
+        <div className="h-8 sm:h-16" />
 
         {/* Hero Central Content — Clean Celebratory New Year Overlay (matching Deepavali hero structure) */}
         <div className="hero-banner-content relative z-10 site-container py-8 sm:py-12 flex justify-center text-center">
