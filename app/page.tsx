@@ -49,7 +49,7 @@ export default function Home() {
       <section
         className="hero-banner relative bg-black flex flex-col justify-between items-center text-center min-h-[calc(100svh-4rem)] sm:min-h-[calc(100svh-5rem)] lg:min-h-[calc(100vh-6rem)] overflow-hidden"
         style={{
-          backgroundImage: "url('/images/hero-new-year-2027.jpg')",
+          backgroundImage: "url('/images/hero-new-year-2027-v2.jpg')",
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         }}
