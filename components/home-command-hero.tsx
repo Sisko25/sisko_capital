@@ -698,10 +698,10 @@ export default function HomeCommandHero() {
       {/* Central Left-Aligned Investor Headline & Primary CTAs */}
       <div className="relative z-20 site-container my-auto py-8 sm:py-12">
         <div className="max-w-3xl space-y-5 sm:space-y-6">
-          <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-white leading-[1.04] tracking-tight drop-shadow-2xl">
+          <h2 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-white leading-[1.04] tracking-tight drop-shadow-2xl">
             DEFINING THE FUTURE OF{' '}
             <span className="text-[#00ff41]">AERIAL INTELLIGENCE.</span>
-          </h1>
+          </h2>
 
           <p className="text-sm sm:text-lg md:text-xl text-white/80 font-light leading-relaxed max-w-2xl">
             Autonomous <strong className="text-white font-semibold">&lt; 5 ms onboard Edge TPU</strong> target

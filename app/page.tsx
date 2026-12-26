@@ -45,7 +45,96 @@ export default function Home() {
 
   return (
     <div>
-      {/* SECTION 1 — Live 3D SA-1 Swarm & Kinetic Intercept Command Hero */}
+      {/* SECTION 1 — Happy New Year 2027 Hero Banner (RSAF F-35B + 2× SA-1 Vanguard over Singapore) */}
+      <section
+        className="hero-banner relative bg-black flex flex-col justify-between items-center text-center min-h-[calc(100svh-4rem)] sm:min-h-[calc(100svh-5rem)] lg:min-h-[calc(100vh-6rem)] overflow-hidden"
+        style={{
+          backgroundImage: "url('/images/hero-new-year-2027.jpg')",
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+        }}
+      >
+        {/* Balanced gradient scrim so the RSAF F-35B, 2× SA-1 Vanguard drones & Marina Bay fireworks shine through */}
+        <div className="hero-banner-overlay absolute inset-0 bg-gradient-to-b from-black/55 via-black/30 to-black/75" />
+
+        {/* Top subtle tactical badge */}
+        <div className="relative z-10 pt-6 sm:pt-10 px-4">
+          <div className="inline-flex items-center gap-2.5 rounded-full bg-black/55 backdrop-blur-md border border-amber-400/30 px-4 py-1.5">
+            <span className="w-2 h-2 rounded-full bg-[#00ff41] animate-pulse shrink-0" />
+            <span className="text-[10px] sm:text-xs font-mono uppercase tracking-[0.2em] text-amber-300 font-semibold">
+              RSAF F-35B × 2× SA-1 &ldquo;Vanguard&rdquo; // Singapore
+            </span>
+          </div>
+        </div>
+
+        {/* Hero Central Content — Clean Celebratory New Year Overlay (matching Deepavali hero structure) */}
+        <div className="hero-banner-content relative z-10 site-container py-8 sm:py-12 flex justify-center text-center">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-7 max-w-4xl mx-auto text-center bg-black/45 backdrop-blur-md px-6 py-6 sm:px-10 sm:py-8 rounded-2xl border border-amber-400/25 shadow-[0_0_60px_rgba(0,0,0,0.65)]">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center shrink-0 shadow-[0_0_35px_rgba(251,191,36,0.3)] backdrop-blur-md">
+              <svg
+                viewBox="0 0 64 64"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                className="w-11 h-11 sm:w-14 sm:h-14 md:w-16 md:h-16 drop-shadow-[0_0_12px_rgba(251,191,36,0.75)]"
+                aria-hidden="true"
+              >
+                <path
+                  d="M32 6L35.8 24.2L54 28L35.8 31.8L32 50L28.2 31.8L10 28L28.2 24.2L32 6Z"
+                  fill="url(#nyStarGold)"
+                />
+                <path
+                  d="M50 10L51.6 16.4L58 18L51.6 19.6L50 26L48.4 19.6L42 18L48.4 16.4L50 10Z"
+                  fill="#00ff41"
+                />
+                <path
+                  d="M15 41L16.3 46.2L21.5 47.5L16.3 48.8L15 54L13.7 48.8L8.5 47.5L13.7 46.2L15 41Z"
+                  fill="#fde68a"
+                />
+                <circle cx="48" cy="46" r="2.2" fill="#fbbf24" />
+                <circle cx="17" cy="14" r="2" fill="#fbbf24" />
+                <defs>
+                  <linearGradient id="nyStarGold" x1="32" y1="6" x2="32" y2="50" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#fef08a" />
+                    <stop offset="0.5" stopColor="#fbbf24" />
+                    <stop offset="1" stopColor="#f59e0b" />
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div className="text-center sm:text-left">
+              <p className="text-xs sm:text-sm uppercase tracking-[0.25em] sm:tracking-[0.32em] text-amber-400 font-bold mb-1.5 sm:mb-2">
+                Welcome 2027 • Sisko Aerospace
+              </p>
+              <h1 className="text-3xl sm:text-5xl md:text-6xl font-black text-white leading-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)]">
+                Happy New Year
+              </h1>
+              <p className="text-[11px] sm:text-xs font-mono uppercase tracking-[0.2em] text-white/80 mt-2">
+                Sovereign Skies Ahead // Majulah Singapura
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Scroll Chevron - Positioned safely at bottom */}
+        <div className="relative z-10 pb-8 sm:pb-12 flex flex-col items-center justify-center text-center mx-auto">
+          <p className="text-[11px] sm:text-xs text-white/85 uppercase tracking-[0.25em] font-semibold mb-2.5 sm:mb-3 drop-shadow">
+            Scroll for More
+          </p>
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 30 30"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="mx-auto"
+            style={{ animation: 'bounce-chevron 2s infinite' }}
+          >
+            <path d="M7.35 9L15 16.417L22.65 9L25 11.2834L15 21L5 11.2834L7.35 9Z" fill="white" />
+          </svg>
+        </div>
+      </section>
+
+      {/* SECTION 1B — Live 3D SA-1 Swarm & Kinetic Intercept Command Stage */}
       <Suspense
         fallback={
           <div className="w-full min-h-[calc(100svh-4rem)] sm:min-h-[calc(100svh-5rem)] lg:min-h-[calc(100vh-6rem)] bg-[#05070B] border-b border-white/10" />
