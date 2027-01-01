@@ -274,7 +274,7 @@ export default function HomeCommandHero() {
     }
 
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.35;
     renderer.domElement.style.touchAction = 'pan-y';
@@ -438,8 +438,9 @@ export default function HomeCommandHero() {
     }
     scene.add(shrapnelGroup);
 
-    // Animation Loop
+    // Animation Loop — Paused automatically via IntersectionObserver whenever scrolled offscreen
     let isDisposed = false;
+    let isInViewport = false;
     let animId = 0;
     let lastUiSync = 0;
     let cycleStart = 0;
@@ -450,7 +451,10 @@ export default function HomeCommandHero() {
     const smoothedCamLook = new THREE.Vector3(0, 0, -110);
 
     const animate = () => {
-      if (isDisposed) return;
+      if (isDisposed || !isInViewport) {
+        animId = 0;
+        return;
+      }
       animId = requestAnimationFrame(animate);
 
       const elapsed = clock.getElapsedTime();
@@ -633,7 +637,24 @@ export default function HomeCommandHero() {
       }
     };
 
-    animate();
+    // Render a single initial static frame, then only run 60fps loop when visible on screen
+    renderer.render(scene, camera);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.some((entry) => entry.isIntersecting);
+        isInViewport = visible;
+        if (visible && !animId && !isDisposed) {
+          clock.getDelta();
+          animId = requestAnimationFrame(animate);
+        } else if (!visible && animId) {
+          cancelAnimationFrame(animId);
+          animId = 0;
+        }
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(wrapper);
 
     const handleResize = () => {
       if (!wrapper) return;
@@ -647,7 +668,8 @@ export default function HomeCommandHero() {
 
     return () => {
       isDisposed = true;
-      cancelAnimationFrame(animId);
+      observer.disconnect();
+      if (animId) cancelAnimationFrame(animId);
       window.removeEventListener('resize', handleResize);
       renderer.dispose();
     };
