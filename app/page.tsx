@@ -2,6 +2,7 @@ import React, { Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import HomeCommandHero from '@/components/home-command-hero';
+import NewYearFireworks from '@/components/new-year-fireworks';
 
 export default function Home() {
   const killChainStages = [
@@ -57,8 +58,11 @@ export default function Home() {
         {/* Balanced gradient scrim so the RSAF F-35B, 2× SA-1 Vanguard drones & Marina Bay fireworks shine through */}
         <div className="hero-banner-overlay absolute inset-0 bg-gradient-to-b from-black/55 via-black/30 to-black/75" />
 
-        {/* Top balance spacer */}
-        <div className="h-8 sm:h-16" />
+        {/* 4-Second Choreographed Firework Show Ending in Glowing "2027" Formation */}
+        <NewYearFireworks />
+
+        {/* Top sky stage spacer so the "2027" firework finale blooms cleanly above the wishes card */}
+        <div className="h-24 sm:h-32" />
 
         {/* Hero Central Content — Clean Celebratory New Year Overlay (matching Deepavali hero structure) */}
         <div className="hero-banner-content relative z-10 site-container py-8 sm:py-12 flex justify-center text-center">
